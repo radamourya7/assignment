@@ -46,6 +46,22 @@
 **Decision:** Store original currency and original amount. Importer shouldn't immediately convert. Prompt for exchange rate source (Manual or Fixed). Store originalCurrency, originalAmount, exchangeRate, and convertedAmount.
 **Reason:** Supports auditing and future recalculation.
 
-## 11. Prisma Versioning
-**Decision:** Standardized strictly on `prisma@6.15.0` and `@prisma/client@6.15.0`, removing `prisma.config.ts`, and relying on the classic `datasource` block in `schema.prisma`.
-**Reason:** The assignment prioritizes delivery speed, maintainability, and interview explainability over adopting experimental/new Prisma 7 configurations.
+## 12. Auth Architecture & JWT Strategy
+**Decision:** Standard JWT pattern with `.env` injected secrets (1-day validity constraint).
+**Reason:** Meets MVP stateless security requirements simply without OAuth overhead.
+
+## 13. Password Hashing
+**Decision:** Native `bcrypt` implementation executing 10 salt rounds per password.
+**Reason:** Industry standard storage protection preventing plaintext mapping.
+
+## 14. Validation Rules
+**Decision:** Standard formatting filters (Regex email boundaries, >5 chars for passwords). Passwords are explicitly scrubbed and never returned in JSON scopes.
+**Reason:** Meets exact requested authentication logic limits cleanly without bloated middleware packages.
+
+## 15. Group Membership Lifecycle & Tracking
+**Decision:** Group constraints are entirely bounded chronologically using `joinedAt` and `leftAt`. A member deletion translates strictly as updating `isActive` natively instead of physical SQL row purging.
+**Reason:** Historical records (especially for retroactively imported expenses) must be natively preserved without corrupting downstream aggregate balances.
+
+## 16. Date Validation Mechanics
+**Decision:** Handled via the core `isUserActiveOnDate` reusable central logic checking overlapping epochs.
+**Reason:** Guarantees absolute structural parity across direct API manual creations and CSV loop boundaries.

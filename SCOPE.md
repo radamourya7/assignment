@@ -12,6 +12,17 @@ A robust shared expenses application similar to Splitwise. The goal is accuratel
 - Advanced CSV Validation & Interactive Upload Flow
 - Transparent Balance Walkthrough
 
+## Auth Architecture & Strategy
+- **Core Security**: Standard `JWT` authentication structure protecting API resources against unauthorized inspection.
+- **Hashing**: Passwords are one-way hashed utilizing `bcrypt` (10 salt rounds) natively prior to insertion.
+- **Validation Rules**: Required fields include `name`, `email`, and `password`. Email formats are strictly enforced natively via Regex, passwords enforce a `< 6` character boundary.
+- **JWT Lifespan**: Signed utilizing the overarching `.env` secrets with a 1-day expiration lock (`1d`).
+
+## Group & Membership Validation Contexts
+- **Membership Timeline Rules**: Groups utilize temporal boundaries via `joinedAt` and `leftAt` timestamps. Removing a member sets `isActive = false` rather than destroying the relationship tracking row to preserve historical ties. 
+- **Validation Logic**: The `isUserActiveOnDate` unified validator acts chronologically strictly requiring `expenseDate >= joinedAt` AND `expenseDate <= leftAt` (if inactive).
+- **Import Historical Parity**: The database explicitly permits overwriting `joinedAt` to correctly anchor backwards imported CSV configurations.
+
 ## Initial CSV Anomaly Log
 1. **Date Ambiguity**: Inconsistent date formats (e.g., YYYY-MM-DD vs DD/MM/YYYY vs MM/DD/YYYY? vs "Mar 14").
 2. **Duplicate/Conflicting Entries**: Multiple entries for the same expense with slight deviations.
