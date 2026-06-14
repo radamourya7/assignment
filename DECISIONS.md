@@ -1,0 +1,51 @@
+# Project Decisions
+
+*This document will record every significant decision made during the Shared Expenses App project, along with alternatives considered, chosen options, reasons, and tradeoffs.*
+
+## Import Philosophy
+**Decision:** Never silently modify financial meaning. Low-risk formatting issues (auto-fix and log). Financial intent issues (flag and require user review).
+**Reason:** To maintain integrity and prevent silent, irrecoverable errors in user's financial records.
+
+## 1. Date Ambiguity
+**Decision:** Automatically parse unambiguous formats (`YYYY-MM-DD`, `DD/MM/YYYY`). Any ambiguous format (e.g. `04/05/2026`) must be flagged for manual resolution during import review. The importer must NOT guess.
+**Reason:** Financial records should never rely on date assumptions.
+
+## 2. Duplicates
+**Decision:** Flag potential duplicates based on similarity. Do not auto-delete. Import review will display original rows, similarity reason, and suggested action. User chooses: Keep both, Keep first, Keep second, Merge.
+**Reason:** User explicitly requested approval before deletions or modifications.
+
+## 3. Missing Values
+**Decision:** Missing critical fields (`paid_by`, `amount`, `date`, `currency`) block the final import. Rows remain in review state until corrected. Importer does not invent values.
+**Reason:** Missing financial ownership is high-risk.
+
+## 4. Number Formatting
+**Decision:** Comma formats (e.g., `1,200`) are automatically normalized to `1200.00`. Precision anomalies (e.g., `899.995`) are rounded to 2 decimals using standard rounding. Both are recorded as anomalies but do not block import.
+**Reason:** Formatting issues are low-risk and reversible.
+
+## 5. Zero and Negative Values
+**Decision:** For `0` amounts, allow import and flag as anomaly. For negative amounts, treat as Refund transactions, flag anomaly, convert transaction type to `REFUND`, and do not delete.
+**Reason:** Could represent placeholder/waived charge. Negative expenses occur in real accounting systems.
+
+## 6. Settlement Detection
+**Decision:** If a row description indicates repayment, one payer, one receiver, and missing/irrelevant split type, flag it as `POSSIBLE_SETTLEMENT`. Importer suggests conversion, but user must approve.
+**Reason:** Avoid silently converting financial records.
+
+## 7. Percentage Errors
+**Decision:** If percentages do not total exactly 100, flag anomaly. Do not auto-rescale. Require user correction.
+**Reason:** Rescaling changes financial intent. Importer must never alter financial allocations automatically.
+
+## 8. Contradictory Split Rules
+**Decision:** If split rules contradict (e.g., `equal` but share values provided), flag as `CONTRADICTORY_SPLIT_DEFINITION`. User must choose Equal or Shares. Importer must not decide automatically.
+**Reason:** Both interpretations are valid.
+
+## 9. Non-Members and Membership Violations
+**Decision:** Unknown participants are flagged as `UNKNOWN_PARTICIPANT`. User options: Create member, Exclude participant, Map to existing member. Members participating after move-out are flagged as `MEMBERSHIP_VIOLATION`. Do not silently remove; user must approve (Keep participation, Remove, Adjust dates).
+**Reason:** Historical records may intentionally include former/guest members.
+
+## 10. Currency Conversion
+**Decision:** Store original currency and original amount. Importer shouldn't immediately convert. Prompt for exchange rate source (Manual or Fixed). Store originalCurrency, originalAmount, exchangeRate, and convertedAmount.
+**Reason:** Supports auditing and future recalculation.
+
+## 11. Prisma Versioning
+**Decision:** Standardized strictly on `prisma@6.15.0` and `@prisma/client@6.15.0`, removing `prisma.config.ts`, and relying on the classic `datasource` block in `schema.prisma`.
+**Reason:** The assignment prioritizes delivery speed, maintainability, and interview explainability over adopting experimental/new Prisma 7 configurations.
