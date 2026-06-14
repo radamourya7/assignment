@@ -65,3 +65,11 @@
 ## 16. Date Validation Mechanics
 **Decision:** Handled via the core `isUserActiveOnDate` reusable central logic checking overlapping epochs.
 **Reason:** Guarantees absolute structural parity across direct API manual creations and CSV loop boundaries.
+
+## 17. Expense Split Precision Mechanics
+**Decision:** `EQUAL`, `PERCENTAGE`, and `SHARE` splits strictly calculate fractional assignments mathematically via floats (`.toFixed(2)`). Decimal drift (such as `$100.00 / 3`) utilizes a final-sweep configuration attaching the remaining boundaries to the final loop iteration natively avoiding recursive rounding tracking.
+**Reason:** Assures `SUM(splits) == runtime_total` guaranteeing perfectly flat calculations inherently.
+
+## 18. Expense Deletion
+**Decision:** Routes execute cascade `hard deletions` sweeping splits physically out natively instead of executing un-flagged `.deletedAt` null states.
+**Reason:** Avoids explicit masking required by soft-deletions maintaining pristine ledgers dynamically avoiding ghost-balances calculations spanning iterations.

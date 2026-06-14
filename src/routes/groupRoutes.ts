@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/authMiddleware';
 import { createGroup, getGroups, getGroupById, addMember, leaveMember } from '../controllers/groupController';
+import expenseRoutes from './expenseRoutes';
 
 const router = Router();
 
 router.use(requireAuth);
+
+router.use('/:groupId', expenseRoutes);
+
 
 router.post('/', createGroup);
 router.get('/', getGroups);

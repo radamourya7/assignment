@@ -23,6 +23,11 @@ A robust shared expenses application similar to Splitwise. The goal is accuratel
 - **Validation Logic**: The `isUserActiveOnDate` unified validator acts chronologically strictly requiring `expenseDate >= joinedAt` AND `expenseDate <= leftAt` (if inactive).
 - **Import Historical Parity**: The database explicitly permits overwriting `joinedAt` to correctly anchor backwards imported CSV configurations.
 
+## Expense & Split Algorithms
+- **Base Algorithms**: Handles four native categories (`EQUAL`, `UNEQUAL`, `PERCENTAGE`, `SHARE`). Percentages must uniformly equal 100 on execution.
+- **Rounding Enforcements**: Core floating-point limitations restrict values identically dropping constraints rounding out to `toFixed(2)`. The remaining differential sweep occurs natively applied against the tail member iteration matching precisely exact total amounts natively.
+- **Settlement Operations**: Cross-user boundary constraints securely reject dual transactions mirroring each other logically (`payer != receiver`).
+
 ## Initial CSV Anomaly Log
 1. **Date Ambiguity**: Inconsistent date formats (e.g., YYYY-MM-DD vs DD/MM/YYYY vs MM/DD/YYYY? vs "Mar 14").
 2. **Duplicate/Conflicting Entries**: Multiple entries for the same expense with slight deviations.
