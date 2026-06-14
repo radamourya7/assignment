@@ -85,3 +85,15 @@
 ## 21. Explainability Architecture
 **Decision:** Audit endpoints inherently reconstruct every ledger execution manually recalculating explicitly exact values of Base Credits versus Assumed Share liabilities dynamically generating a printable Impact parameter explicitly mapped to Database ID references sequentially.
 **Reason:** Gives users full control evaluating EXACTLY trace-based parameters.
+
+## 22. Import Review Payload Structure
+**Decision:** Frontend status updates must strictly align with the `ImportStatus` enum (`APPROVED`, `SKIPPED`). Shorthand or intermediate labels (FIX/SKIP) are mapped at the component level to these primary database states.
+**Reason:** Ensures strict schema validation and reduces ambiguity in the auditing layer.
+
+## 23. System-Wide Participant Matching
+**Decision:** Participant lookups during import scan the entire system user base, not just current group members. 
+**Reason:** Allows importing historical data for users who may have existed in the tool but were not yet part of the group being imported into.
+
+## 24. Auto-Membership during Import
+**Decision:** Valid system users participating in approved import rows are automatically added to the group during the `Commit` phase. The join date is set to the earliest expense date found for that user.
+**Reason:** Simplifies the "history import" workflow by removing the requirement to manually populate group membership prior to CSV analysis.

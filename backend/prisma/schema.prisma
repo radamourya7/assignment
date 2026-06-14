@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SplitType {
+  EQUAL
+  UNEQUAL
+  PERCENTAGE
+  SHARE
+}
+
+enum ImportStatus {
+  PENDING_REVIEW
+  APPROVED
+  SKIPPED
+  IMPORTED
+}
+
+model ExchangeRate {
+  id        String   @id @default(uuid())
+  currency  String
+  rate      Decimal  @db.Decimal(10, 4)
+  source    String
+  createdAt DateTime @default(now())
+  
+  expenses  Expense[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  memberships GroupMember[]
+  expensesPaid Expense[] @relation("ExpensePayer")
+  splits      ExpenseSplit[]
+  settlementsPaid Settlement[] @relation("SettlementPayer")
+  settlementsReceived Settlement[] @relation("SettlementReceiver")
+}
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  members     GroupMember[]
+  expenses    Expense[]
+  settlements Settlement[]
+}
+
+model GroupMember {
+  id        String    @id @default(uuid())
+  userId    String
+  groupId   String
+  isActive  Boolean   @default(true)
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime? // Null means still active
+  
+  user      User      @relation(fields: [userId], references: [id])
+  group     Group     @relation(fields: [groupId], references: [id])
+}
+
+model Expense {
+  id            String   @id @default(uuid())
+  groupId       String
+  paidById      String
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("INR") 
+  originalAmount Decimal? @db.Decimal(10, 2)
+  originalCurrency String?
+  exchangeRateId String?
+  description   String
+  date          DateTime
+  splitType     SplitType
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  group         Group    @relation(fields: [groupId], references: [id])
+  paidBy        User     @relation("ExpensePayer", fields: [paidById], references: [id])
+  exchangeRate  ExchangeRate? @relation(fields: [exchangeRateId], references: [id])
+  splits        ExpenseSplit[]
+  importTracking ImportTracking?
+}
+
+model ExpenseSplit {
+  id          String   @id @default(uuid())
+  expenseId   String
+  userId      String
+  amount      Decimal  @db.Decimal(10, 2) // Calculated exact amount owed
+  share       Decimal? @db.Decimal(10, 2) // Optional share if splitType is SHARE or PERCENTAGE
+  
+  expense     Expense  @relation(fields: [expenseId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Settlement {
+  id            String   @id @default(uuid())
+  groupId       String
+  paidById      String
+  paidToId      String
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("INR")
+  date          DateTime
+  description   String?
+  createdAt     DateTime @default(now())
+  
+  group         Group    @relation(fields: [groupId], references: [id])
+  paidBy        User     @relation("SettlementPayer", fields: [paidById], references: [id])
+  paidTo        User     @relation("SettlementReceiver", fields: [paidToId], references: [id])
+  importTracking ImportTracking?
+}
+
+// Model for tracking the overall import process
+model ImportSession {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  status      String   // "PENDING", "COMPLETED", "FAILED"
+  groupId     String?  // The target group for this import (Optional temporarily for sync)
+  
+  records     ImportTracking[]
+}
+
+// Model for tracking individual rows and anomalies
+model ImportTracking {
+  id              String   @id @default(uuid())
+  sessionId       String
+  csvRowNumber    Int
+  originalRow     Json     // Store original CSV row as JSON object
+  status          ImportStatus
+  actionDecision  String?  // Action taken by user (e.g. "MERGE", "KEEP_BOTH")
+  resolutionReason String? // Provide auditing logic, e.g. "User chose KEEP_BOTH because amounts differ"
+  exchangeRateOverride Float?
+  metadata        Json?    // Store user corrections like { "paid_by": "Aisha" }
+  isSettlement    Boolean  @default(false)
+  
+  // Relation to anomalies
+  anomalies       ImportAnomaly[]
+  
+  // Link to created entities if imported successfully
+  expenseId       String?   @unique
+  settlementId    String?   @unique
+  
+  session         ImportSession @relation(fields: [sessionId], references: [id])
+  expense         Expense?  @relation(fields: [expenseId], references: [id])
+  settlement      Settlement? @relation(fields: [settlementId], references: [id])
+}
+
+model ImportAnomaly {
+  id              String   @id @default(uuid())
+  importTrackingId String
+  type            String   // e.g., "MEMBERSHIP_VIOLATION", "DATE_AMBIGUITY", "DUPLICATE"
+  details         String   // Detailed text describing the anomaly
+  resolved        Boolean  @default(false)
+  
+  importTracking  ImportTracking @relation(fields: [importTrackingId], references: [id], onDelete: Cascade)
+}

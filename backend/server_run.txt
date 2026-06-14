@@ -1,0 +1,74 @@
+﻿npx : D:\Spreetrail\n
+ode_modules\router\li
+b\route.js:228
+At line:1 char:1
++ npx tsx 
+src/server.ts 2>&1 | 
+Out-File -FilePath 
+server_run.txt 
+-Encod ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (D:\Spre   
+ etrail\n...ib\ro    
+ute.js:228:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+        throw new 
+TypeError('argument 
+handler must be a 
+function')
+              ^
+
+TypeError: argument 
+handler must be a 
+function
+    at 
+Route.<computed> [as 
+put] (D:\Spreetrail\n
+ode_modules\router\li
+b\route.js:228:15)
+    at 
+Router.<computed> 
+[as put] (D:\Spreetra
+il\node_modules\route
+r\index.js:448:19)
+    at multer (D:\Spr
+eetrail\src\routes\im
+portRoutes.ts:17:8)
+    at 
+Object.<anonymous> (D
+:\Spreetrail\src\rout
+es\importRoutes.ts:20
+:16)
+    at 
+Module._compile (node
+:internal/modules/cjs
+/loader:1521:14)
+    at 
+Object.transformer (D
+:\Spreetrail\node_mod
+ules\tsx\dist\registe
+r-BOkp8V6j.cjs:9:3176
+)
+    at Module.load (n
+ode:internal/modules/
+cjs/loader:1266:32)
+    at Module._load (
+node:internal/modules
+/cjs/loader:1091:12)
+    at 
+Module.require (node:
+internal/modules/cjs/
+loader:1289:19)
+    at require (node:
+internal/modules/help
+ers:182:18)
+
+Node.js v20.19.5

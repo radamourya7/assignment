@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  @apply bg-slate-950 text-slate-200 antialiased font-sans;
+}
+
+.glass-panel {
+  @apply relative bg-slate-900/60 backdrop-blur-md border border-slate-700/50 shadow-xl rounded-2xl;
+}
+
+.input-field {
+  @apply w-full bg-slate-900/50 border border-slate-700/50 rounded-lg px-4 py-2.5 text-slate-100 placeholder:text-slate-500;
+}
+
+.btn-primary {
+  @apply cursor-pointer bg-blue-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-blue-700 active:scale-95 transition-transform;
+}
+
+.btn-secondary {
+  @apply bg-slate-800 border border-slate-700 text-slate-300 font-medium px-4 py-2 rounded-lg hover:bg-slate-700 hover:text-white;
+}
