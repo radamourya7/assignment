@@ -77,3 +77,11 @@
 ## 19. CSV Import Lifecycle Integrity
 **Decision:** All transactions queue natively mapped into an `ImportTracker` resolving entirely into physical anomaly matrices before natively initiating `expenses` schemas natively during the final `Commit` handler.
 **Reason:** Ensures absolutely zero "silent" conversions corrupt the primary ledger limits seamlessly mapping all modifications back towards specific tracker decisions. Float adjustments safely convert trailing commas securely directly within loop iteration bounds avoiding schema tracking overhead natively.
+
+## 20. Balance Formula & Recommend Algorithms
+**Decision:** Group constraints track flat derivations matching NetBalance = SUM(Payer_Credits) - SUM(Expense_Debits) + SUM(Sent_Settlements) - SUM(Received_Settlements). The recommendation engine operates by segregating the entire Net dataset into strictly ordered Debtors vs Creditors queues natively minimizing cross-ledger iterations matching exactly MIN().
+**Reason:** Prevents hidden modifications avoiding cascading drift mapping.
+
+## 21. Explainability Architecture
+**Decision:** Audit endpoints inherently reconstruct every ledger execution manually recalculating explicitly exact values of Base Credits versus Assumed Share liabilities dynamically generating a printable Impact parameter explicitly mapped to Database ID references sequentially.
+**Reason:** Gives users full control evaluating EXACTLY trace-based parameters.
