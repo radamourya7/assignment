@@ -28,6 +28,12 @@ A robust shared expenses application similar to Splitwise. The goal is accuratel
 - **Rounding Enforcements**: Core floating-point limitations restrict values identically dropping constraints rounding out to `toFixed(2)`. The remaining differential sweep occurs natively applied against the tail member iteration matching precisely exact total amounts natively.
 - **Settlement Operations**: Cross-user boundary constraints securely reject dual transactions mirroring each other logically (`payer != receiver`).
 
+## Import Architecture & Anomaly Taxonomy
+- **Upload Parsing**: Uses natively mapped multipart configurations. `original_row` shapes securely convert towards strictly indexed `ImportTracking` metrics avoiding financial ingestion immediately.
+- **Taxonomy Definitions**: Integrates rigid flag parameters enforcing exactly 15 defined failure mechanisms (DATE_AMBIGUITY, MISSING_PAYER, PRECSION_ROUNDING etc). Anomalies uniquely track natively matching the rows securely spanning multiple detection limits.
+- **Review Workflow**: A standard iteration updating specific states (`APPROVED`, `SKIPPED`) gracefully flags rows sequentially towards the native Commit module allowing pure manual curation.
+- **Reporting Generator**: Exports natively built Markdown reports (`IMPORT_REPORT.md`) logging exactly how validation affected parsing. Importer deliberately auto-fixes commas but natively halts arbitrary conversions.
+
 ## Initial CSV Anomaly Log
 1. **Date Ambiguity**: Inconsistent date formats (e.g., YYYY-MM-DD vs DD/MM/YYYY vs MM/DD/YYYY? vs "Mar 14").
 2. **Duplicate/Conflicting Entries**: Multiple entries for the same expense with slight deviations.

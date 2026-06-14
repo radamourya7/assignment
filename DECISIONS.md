@@ -73,3 +73,7 @@
 ## 18. Expense Deletion
 **Decision:** Routes execute cascade `hard deletions` sweeping splits physically out natively instead of executing un-flagged `.deletedAt` null states.
 **Reason:** Avoids explicit masking required by soft-deletions maintaining pristine ledgers dynamically avoiding ghost-balances calculations spanning iterations.
+
+## 19. CSV Import Lifecycle Integrity
+**Decision:** All transactions queue natively mapped into an `ImportTracker` resolving entirely into physical anomaly matrices before natively initiating `expenses` schemas natively during the final `Commit` handler.
+**Reason:** Ensures absolutely zero "silent" conversions corrupt the primary ledger limits seamlessly mapping all modifications back towards specific tracker decisions. Float adjustments safely convert trailing commas securely directly within loop iteration bounds avoiding schema tracking overhead natively.
